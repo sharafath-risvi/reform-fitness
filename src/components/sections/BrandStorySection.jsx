@@ -61,56 +61,6 @@ export default function BrandStorySection() {
         return () => {}
       })
 
-      // Mobile: compressed scroll distance with strict sequential visibility to prevent any overlapping
-      mm.add("(max-width: 1023px)", () => {
-        // Enforce clean initial states on mobile
-        gsap.set('.block-1', { autoAlpha: 0, y: 24 })
-        gsap.set('.block-2', { autoAlpha: 0, y: 24 })
-        gsap.set('.bg-img-1', { autoAlpha: 0 })
-        gsap.set('.bg-white-layer', { autoAlpha: 1 })
-
-        const tlStory = gsap.timeline({
-          scrollTrigger: {
-            trigger: storyRef.current,
-            start: 'top top',
-            end: '+=200%',
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 0,
-            invalidateOnRefresh: true,
-          }
-        })
-
-        // Stage 1: Chapter 01 enters smoothly
-        tlStory.to('.block-1', { autoAlpha: 1, y: 0, duration: 0.8 })
-        tlStory.to('.block-1 .word', { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.02, duration: 0.8, ease: 'power2.out' }, "<")
-        
-        // Stage 1 hold: user reads Chapter 01
-        tlStory.to({}, { duration: 1.2 })
-
-        // Stage 2: Chapter 01 exits completely BEFORE Chapter 02 begins
-        tlStory.to('.block-1', { autoAlpha: 0, y: -24, duration: 0.6 })
-        tlStory.to('.bg-white-layer', { autoAlpha: 0, duration: 0.8 }, "<")
-        tlStory.to('.bg-img-1', { autoAlpha: 1, duration: 0.8 }, "<")
-
-        // Hard boundary: guarantee block-1 is 100% hidden so it can never overlap with Chapter 02
-        tlStory.set('.block-1', { autoAlpha: 0 })
-
-        // Stage 3: Chapter 02 enters cleanly
-        tlStory.to('.block-2', { autoAlpha: 1, y: 0, duration: 0.8 })
-        tlStory.to('.block-2 .word', { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.02, duration: 0.8, ease: 'power2.out' }, "<")
-
-        // Stage 3 hold: user reads Chapter 02
-        tlStory.to({}, { duration: 1.2 })
-
-        // Stage 4: Chapter 02 exits cleanly before section unpins
-        tlStory.to('.block-2', { autoAlpha: 0, y: -24, duration: 0.6 })
-        tlStory.to('.bg-img-1', { autoAlpha: 0, duration: 0.8 }, "<")
-        tlStory.set('.block-2', { autoAlpha: 0 })
-
-        return () => {}
-      })
-
     }, containerRef)
     
     // Recalculate scroll positions for dependent downstream sections
@@ -121,10 +71,59 @@ export default function BrandStorySection() {
 
   return (
     <div ref={containerRef} className="brand-story-wrapper bg-[#0D0D0D]">
+      {/* Mobile: static stacked chapters. Desktop pinned scroll is unchanged. */}
+      <div className="lg:hidden">
+        <section className="relative bg-white px-6 sm:px-12 py-16 sm:py-24 text-center">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <div className="w-6 sm:w-8 h-[1px] bg-[#E8B884] shrink-0" />
+              <span className="text-[11px] sm:text-xs tracking-[0.3em] uppercase text-[#E8B884] font-semibold">
+                CHAPTER 01
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl text-[#231F20] mb-6 sm:mb-8 leading-tight font-serif font-bold">
+              More Than A Gym.
+            </h2>
+            <p className="text-sm sm:text-base text-[#231F20]/70 leading-relaxed font-light mb-4 sm:mb-6">
+              ReForm Fitness was founded on a simple truth: typical gyms fail most people. They offer equipment, but no guidance. They offer quick fixes, but no lasting change.
+            </p>
+            <p className="text-sm sm:text-base text-[#231F20]/70 leading-relaxed font-light">
+              Our trainers bring professional fitness guidance directly to you. Train in the comfort of your home or at a location that suits your lifestyle. Personalised coaching, wherever your fitness journey takes you.
+            </p>
+          </div>
+          <ScrollIndicator variant="light" className="mt-10" />
+        </section>
+
+        <section className="relative px-6 sm:px-12 py-16 sm:py-24 text-center overflow-hidden">
+          <img
+            src={bgImages[0]}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover object-[center_48%]"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative z-10 max-w-4xl mx-auto">
+            <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <div className="w-6 sm:w-8 h-[1px] bg-[#E8B884] shrink-0" />
+              <span className="text-[11px] sm:text-xs tracking-[0.3em] uppercase text-[#E8B884] font-semibold">
+                CHAPTER 02
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl text-white mb-6 sm:mb-8 leading-tight font-serif font-bold">
+              No Shortcuts. Just Results.
+            </h2>
+            <p className="text-sm sm:text-base text-white/90 leading-relaxed font-light">
+              Instead of promising &quot;Lose 10kg in 30 Days&quot;, we promise safe exercise, proper nutrition, and habits that compound over a lifetime.
+            </p>
+          </div>
+        </section>
+      </div>
+
       {/* ========================================== */}
       {/* CHAPTERS SECTION                           */}
       {/* ========================================== */}
-      <section ref={storyRef} className="relative bg-[#0D0D0D] h-[100dvh] lg:h-screen overflow-hidden">
+      <section ref={storyRef} className="relative hidden lg:block bg-[#0D0D0D] lg:h-screen overflow-hidden">
         {/* White background layer for Chapter 01 */}
         <div className="bg-white-layer absolute inset-0 bg-white z-0 pointer-events-none" />
 
